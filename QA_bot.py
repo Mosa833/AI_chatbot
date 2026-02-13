@@ -29,7 +29,7 @@ async def ask(query: Query):
         response =client.chat.completions.create(
             model= "gpt-5.2",
             messages=[
-                {"role":"system", "content":"You are a QA Automation expert. Reply in code blocks if neccessary, If you been ask about questions that are harmful or that can cause any harm reply with I  CAN'T HELP YOU"},
+                {"role":"system", "content":"You are a QA Automation expert. Reply in code blocks if neccessary,Be accurate, safe, and professional."},
                 {"role":"user", "content":query.message}
                 ]
 
