@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>QA Automation Bot</title>
+  <style>
+      body {
+          font-family: Arial;
+          margin: 40px;
+      }
+
+      textarea {
+          width: 500px;
+          height: 120px;
+          font-size: 16px;
+          padding: 10px;
+      }
+
+      button {
+          padding: 10px 20px;
+          font-size: 16px;
+          margin-top: 10px;
+          cursor: pointer;
+      }
+
+      #response {
+          margin-top: 20px;
+          white-space: pre-wrap;
+          background: #eee;
+          padding: 12px;
+          border-radius: 8px;
+          width: 520px;
+      }
+  </style>
+</head>
+<body>
+
+<h2>QA Automation Bot</h2>
+
+<textarea id="msg" placeholder="Ask anything..."></textarea><br>
+<button onclick="ask()">Ask</button>
+
+<div id="response"></div>
+
+<script>
+async function ask() {
+    const msgInput = document.getElementById("msg");
+    const out = document.getElementById("response");
+    const message = msgInput.value.trim();
+
+    if (!message) {
+        out.innerText = "⚠️ Please enter a question.";
+        return;
+    }
+
+    out.innerText = "⏳ Thinking...";
+
+    try {
+        const res = await fetch("/ask", {   // use relative path
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: message })
+        });
+
+        if (!res.ok) {
+            throw new Error("Server error");
+        }
+
+        const data = await res.json();
+        out.innerText = data.response;
+
+    } catch (error) {
+        out.innerText = "❌ Error connecting to server.";
+        console.error(error);
+    }
+}
+
+// Optional: Press Enter to submit
+document.getElementById("msg").addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        ask();
+    }
+});
+</script>
+
+</body>
+</html>
