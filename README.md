@@ -26,5 +26,7 @@ This chatbot is designed to answer questions related to **QA Automation** and so
 - Pydantic
 - python-dotenv
 
----
+## How to run the app
+- pip install fastapi uvicorn
+- uvicorn main:app --reload
 

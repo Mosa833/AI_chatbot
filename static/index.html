@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QA Automation Bot</title>
   <style>
       body {
-          font-family: Arial;
+          font-family: Arial, sans-serif;
           margin: 40px;
+          background-color: #f9f9f9;
       }
 
       textarea {
@@ -13,6 +16,9 @@
           height: 120px;
           font-size: 16px;
           padding: 10px;
+          border: 1px solid #ccc;
+          border-radius: 6px;
+          resize: vertical;
       }
 
       button {
@@ -20,15 +26,28 @@
           font-size: 16px;
           margin-top: 10px;
           cursor: pointer;
+          background-color: #007bff;
+          color: white;
+          border: none;
+          border-radius: 6px;
+      }
+
+      button:disabled {
+          background-color: #aaa;
+          cursor: not-allowed;
       }
 
       #response {
           margin-top: 20px;
           white-space: pre-wrap;
-          background: #eee;
-          padding: 12px;
+          font-family: monospace, monospace;
+          background: #272822;
+          color: #f8f8f2;
+          padding: 15px;
           border-radius: 8px;
-          width: 520px;
+          width: 500px;
+          min-height: 50px;
+          display: none; /* Hidden until response arrives */
       }
   </style>
 </head>
@@ -37,25 +56,37 @@
 <h2>QA Automation Bot</h2>
 
 <textarea id="msg" placeholder="Ask anything..."></textarea><br>
-<button onclick="ask()">Ask</button>
+<button id="submitBtn" onclick="ask()">Ask</button>
 
 <div id="response"></div>
 
 <script>
 async function ask() {
     const msgInput = document.getElementById("msg");
+    const submitBtn = document.getElementById("submitBtn");
     const out = document.getElementById("response");
     const message = msgInput.value.trim();
 
     if (!message) {
+        out.style.display = "block";
+        out.style.background = "#fff3cd";
+        out.style.color = "#856404";
         out.innerText = "⚠️ Please enter a question.";
         return;
     }
 
+    // Disable inputs while waiting
+    msgInput.disabled = true;
+    submitBtn.disabled = true;
+    
+    // Display loading state
+    out.style.display = "block";
+    out.style.background = "#272822";
+    out.style.color = "#f8f8f2";
     out.innerText = "⏳ Thinking...";
 
     try {
-        const res = await fetch("/ask", {   // use relative path
+        const res = await fetch("/ask", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -63,20 +94,33 @@ async function ask() {
             body: JSON.stringify({ message: message })
         });
 
-        if (!res.ok) {
-            throw new Error("Server error");
+        const data = await res.json();
+
+        // Check if FastAPI returned a custom error JSON payload
+        if (data.error) {
+            out.style.background = "#f8d7da";
+            out.style.color = "#721c24";
+            out.innerText = "❌ Error: " + data.error;
+        } else {
+            out.style.background = "#272822";
+            out.style.color = "#f8f8f2";
+            out.innerText = data.response;
         }
 
-        const data = await res.json();
-        out.innerText = data.response;
-
     } catch (error) {
+        out.style.background = "#f8d7da";
+        out.style.color = "#721c24";
         out.innerText = "❌ Error connecting to server.";
         console.error(error);
+    } finally {
+        // Re-enable inputs
+        msgInput.disabled = false;
+        submitBtn.disabled = false;
+        msgInput.focus();
     }
 }
 
-// Optional: Press Enter to submit
+// Press Enter to submit (Shift + Enter for new lines)
 document.getElementById("msg").addEventListener("keydown", function(event) {
     if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
